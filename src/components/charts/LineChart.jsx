@@ -184,6 +184,13 @@ export function LineChart({
             <mask id="chart-edge-mask">
               <rect x="0" y="0" width={width} height={height} fill="url(#edge-fade-gradient)" />
             </mask>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
           {svgChildren}
@@ -260,13 +267,13 @@ export function Line({
       {/* Solid line */}
       {solidPath && (
         <path d={solidPath} fill="none" stroke={stroke} strokeWidth={strokeWidth}
-          strokeLinecap="round" strokeLinejoin="round" mask={mask} />
+          strokeLinecap="round" strokeLinejoin="round" mask={mask} filter="url(#glow)" />
       )}
 
       {/* Dashed projection */}
       {dashedPath && (
         <path d={dashedPath} fill="none" stroke={stroke} strokeWidth={strokeWidth}
-          strokeDasharray={dashArray} strokeLinecap="round" strokeLinejoin="round" mask={mask} />
+          strokeDasharray={dashArray} strokeLinecap="round" strokeLinejoin="round" mask={mask} filter="url(#glow)" />
       )}
 
       {/* ── Start dot — rendered WITHOUT mask so edge-fade never clips it ── */}

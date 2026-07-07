@@ -8,7 +8,7 @@ import PatientDetailPanel from './components/PatientDetailPanel';
 import InventoryTracker from './components/InventoryTracker';
 import Visualizations from './components/Visualizations';
 import LoginPage from './components/LoginPage';
-import { saveStaffSession, savePatients, saveInventory, saveInsights, loadTodayPatients, loadTodayInventory, loadTodayInsights } from './services/db';
+import { saveStaffSession, savePatients, saveInventory, saveInsights, loadTodayPatients, loadTodayInventory, loadTodayInsights, subscribeToLiveMetrics } from './services/db';
 
 // Baseline clinical data loaded on initial start
 const BASELINE_PATIENTS = [
@@ -67,6 +67,35 @@ export default function App() {
       setSelectedPatient(patients[0]);
     }
   }, [patients]);
+
+  // Subscribe to live metrics from Supabase when logged in
+  useEffect(() => {
+    if (!user) return;
+
+    const subscription = subscribeToLiveMetrics((newPatient) => {
+      if (!newPatient) return;
+      // Avoid duplication by name (case-insensitive)
+      setPatients((prev) => {
+        const alreadyExists = prev.some(p => p.name.toLowerCase() === newPatient.name.toLowerCase());
+        if (alreadyExists) return prev;
+        
+        const mapped = {
+          name:      newPatient.name,
+          age:       newPatient.age,
+          gender:    newPatient.gender,
+          symptoms:  newPatient.symptoms,
+          diagnosis: newPatient.diagnosis,
+          treatment: newPatient.treatment,
+          severity:  newPatient.severity,
+        };
+        return [mapped, ...prev];
+      });
+    });
+
+    return () => {
+      if (subscription) subscription.unsubscribe();
+    };
+  }, [user]);
 
   // Handle extracted data from AudioRecorder
   const handleExtractionComplete = (extractedData) => {

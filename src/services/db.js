@@ -141,3 +141,14 @@ export async function loadTodayInsights(staffBadge) {
   if (error) { console.error('[Supabase] loadTodayInsights:', error.message); return []; }
   return (data || []).map(r => r.text);
 }
+
+/** Subscribe to live patient records */
+export function subscribeToLiveMetrics(onUpdate) {
+  return supabase
+    .channel('schema-db-changes')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'patients' }, payload => {
+      onUpdate(payload.new);
+    })
+    .subscribe();
+}
+
